@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#180b29" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Royal Assembly — Admin Console</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #12081f;
+      --bg-grad: radial-gradient(circle at top, #2c1348 0%, #180b29 52%, #10071c 100%);
+      --surface: rgba(34, 16, 56, 0.92);
+      --surface-elevated: rgba(44, 19, 72, 0.96);
+      --drawer-bg: #1a0c2d;
+      --input-bg: rgba(14, 6, 26, 0.84);
+      --stat-bg: rgba(16, 7, 28, 0.65);
+      --subtle: rgba(255, 255, 255, 0.05);
+      --header-bg: rgba(20, 9, 36, 0.92);
+      --plum-dark: #180b29;
+      --purple: #5e2d88;
+      --purple-mid: #7d3fb5;
+      --gold: #c9ae4e;
+      --gold-bright: #e4ca6c;
+      --border: rgba(201, 174, 78, 0.26);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --text: #f8f5fc;
+      --muted: #c2b4d6;
+      --row-border: rgba(255, 255, 255, 0.06);
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --emerald-text: #6ee7b7;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --rose-bg: rgba(244, 63, 94, 0.18);
+      --rose-text: #fda4af;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.58);
+      --toggle-well-bg: #180b29;
+      --toggle-well-border: rgba(228, 202, 108, 0.55);
+      --toggle-well-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 16px rgba(0, 0, 0, 0.35);
+      --celestial-color: #f6dc7a;
+      --ray-color: #e4ca6c;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #ffffff;
+      --bg-grad: #ffffff;
+      --surface: #ffffff;
+      --surface-elevated: #ffffff;
+      --drawer-bg: #ffffff;
+      --input-bg: #faf8fd;
+      --stat-bg: #faf8fd;
+      --subtle: #f6f2fb;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --plum-dark: #180b29;
+      --purple: #5e2d88;
+      --purple-mid: #743aa6;
+      --gold: #c9ae4e;
+      --gold-bright: #9c7d1c;
+      --border: rgba(94, 45, 136, 0.18);
+      --border-soft: #e9e2f2;
+      --text: #180b29;
+      --muted: #5d4f73;
+      --row-border: #efeaf6;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #047857;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-text: #be123c;
+      --shadow: 0 14px 30px -12px rgba(24, 11, 41, 0.12), 0 4px 12px -4px rgba(94, 45, 136, 0.06);
+      --toggle-well-bg: #ffffff;
+      --toggle-well-border: rgba(94, 45, 136, 0.28);
+      --toggle-well-shadow: inset 0 0 0 1px rgba(201, 174, 78, 0.35), 0 6px 16px rgba(24, 11, 41, 0.1);
+      --celestial-color: #c99b16;
+      --ray-color: #b48408;
+    }
+
+    :root {
+      --radius: 22px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      overscroll-behavior-y: none;
+      transition: background-color 280ms ease, color 240ms ease;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      padding-top: var(--safe-top);
+      background: var(--header-bg); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px; margin: 0 auto;
+      padding: 12px calc(18px + var(--safe-right)) 12px calc(18px + var(--safe-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .menu-btn {
+      width: 44px; height: 44px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--gold-bright);
+      display: grid; place-items: center; cursor: pointer; user-select: none;
+    }
+    .hamburger { display: grid; gap: 4.5px; width: 18px; }
+    .hamburger span { display: block; height: 2px; border-radius: 999px; background: currentColor; }
+
+    .theme-btn {
+      position: relative; width: 46px; height: 46px; padding: 3px; border-radius: 999px;
+      border: 1.5px solid var(--toggle-well-border); background: var(--toggle-well-bg);
+      box-shadow: var(--toggle-well-shadow); cursor: pointer; display: grid; place-items: center;
+      overflow: hidden; transition: background-color 420ms ease, border-color 420ms ease, transform 160ms ease;
+    }
+    .theme-btn:active { transform: scale(0.93); }
+    .theme-icon-bg {
+      width: 100%; height: 100%; border-radius: 999px; display: grid; place-items: center;
+      background: radial-gradient(circle at 30% 25%, #37195c, #180b29 72%);
+      transition: background 450ms ease;
+    }
+    :root[data-theme="light"] .theme-icon-bg {
+      background: radial-gradient(circle at 30% 25%, #ffffff, #f8f2dc 82%);
+    }
+    .celestial-svg { width: 24px; height: 24px; overflow: visible; transition: transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .celestial-rays { transform-origin: 12px 12px; transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease; }
+    .celestial-core { transform-origin: 12px 12px; fill: var(--celestial-color); transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1), fill 360ms ease; }
+    .celestial-bite { fill: var(--toggle-well-bg); transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), fill 420ms ease, opacity 280ms ease; }
+    :root[data-theme="dark"] .celestial-svg { transform: rotate(-18deg); }
+    :root[data-theme="dark"] .celestial-core { transform: scale(1.06); }
+    :root[data-theme="dark"] .celestial-bite { transform: translate(7px, -5px) scale(1); opacity: 1; }
+    :root[data-theme="dark"] .celestial-rays { transform: scale(0.25) rotate(-90deg); opacity: 0; }
+    :root[data-theme="light"] .celestial-svg { transform: rotate(0deg); }
+    :root[data-theme="light"] .celestial-core { transform: scale(0.72); }
+    :root[data-theme="light"] .celestial-bite { transform: translate(20px, -16px) scale(0); opacity: 0; }
+    :root[data-theme="light"] .celestial-rays { transform: scale(1) rotate(0deg); opacity: 1; }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .logo-circle { width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 2px solid var(--gold); overflow: hidden; flex-shrink: 0; }
+    .logo-circle img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .brand-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-tag { font-size: 11.5px; color: var(--muted); }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(8, 3, 16, 0.62); backdrop-filter: blur(4px); z-index: 40; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: min(320px, 84vw);
+      padding: calc(20px + var(--safe-top)) 16px calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      background: var(--drawer-bg); border-right: 1px solid var(--border); z-index: 50;
+      display: flex; flex-direction: column; gap: 8px; transition: transform 200ms ease;
+    }
+    .drawer.closed { transform: translateX(-104%); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+    .drawer-title { font-size: 13px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-bright); }
+    .drawer-close { background: transparent; border: 1px solid var(--border-soft); color: var(--text); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; }
+    .nav-item { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 13px 14px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: rgba(201, 174, 78, 0.14); border-color: var(--border); color: var(--text); }
+    .drawer-spacer { flex: 1; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px calc(18px + var(--safe-right)) calc(44px + var(--safe-bottom)) calc(18px + var(--safe-left)); }
+    .login-wrap { min-height: calc(100dvh - 140px); display: grid; place-items: center; }
+    .login-card { width: 100%; max-width: 460px; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 26px; padding: 32px 26px; box-shadow: var(--shadow); }
+    .login-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
+    .login-card p { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--stat-bg); border: 1px solid var(--border-soft); border-radius: 16px; padding: 16px; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--gold-bright); margin-top: 6px; }
+    :root[data-theme="light"] .kpi-val { color: var(--purple); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .input, select {
+      width: 100%; min-height: 46px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 14px;
+    }
+    .btn {
+      font-family: inherit; font-size: 13.5px; font-weight: 700; min-height: 46px; padding: 11px 18px;
+      border-radius: 12px; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gold { background: linear-gradient(135deg, #e4ca6c, var(--gold)); color: var(--plum-dark); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple-mid), var(--purple)); color: #fff; }
+    .btn-outline { background: var(--subtle); color: var(--text); border-color: var(--border); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 10px; border-bottom: 1px solid var(--border-soft); }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--row-border); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-ok { background: var(--emerald-bg); color: var(--emerald-text); }
+    .badge-late { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-off { background: var(--rose-bg); color: var(--rose-text); }
+
+    .alert-box { max-width: 680px; margin: 0 auto 16px; background: var(--rose-bg); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-text); padding: 14px 16px; border-radius: 14px; font-size: 13.5px; }
+    .toast { position: fixed; left: 50%; bottom: calc(22px + var(--safe-bottom)); transform: translateX(-50%); background: #180b29; color: #fff; border: 1px solid var(--gold); padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 80; }
+
+    @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } .brand-name { max-width: 140px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="menu-btn" aria-label="Open menu" onclick="toggleDrawer(true)">
+          <div class="hamburger"><span></span><span></span><span></span></div>
+        </button>
+        <div class="brand">
+          <div class="logo-circle"><img src="./icons/logo.png" alt="Royal Assembly" /></div>
+          <div>
+            <div class="brand-name">Royal Assembly Admin</div>
+            <div id="adminDateLabel" class="brand-tag">Attendance Console</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="themeToggleBtn" type="button" class="theme-btn" aria-label="Toggle theme" onclick="toggleTheme()">
+          <span class="theme-icon-bg">
+            <svg class="celestial-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="celestial-rays" stroke="var(--ray-color)" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="1.8" x2="12" y2="4.4" /><line x1="12" y1="19.6" x2="12" y2="22.2" />
+                <line x1="1.8" y1="12" x2="4.4" y2="12" /><line x1="19.6" y1="12" x2="22.2" y2="12" />
+                <line x1="4.8" y1="4.8" x2="6.6" y2="6.6" /><line x1="17.4" y1="17.4" x2="19.2" y2="19.2" />
+                <line x1="19.2" y1="4.8" x2="17.4" y2="6.6" /><line x1="6.6" y1="17.4" x2="4.8" y2="19.2" />
+              </g>
+              <circle class="celestial-core" cx="12" cy="12" r="6.2" />
+              <circle class="celestial-bite" cx="12" cy="12" r="5.6" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="sideDrawer" class="drawer closed">
+    <div class="drawer-head">
+      <span class="drawer-title">Admin Menu</span>
+      <button type="button" class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <button type="button" class="nav-item active" data-tab="roster" onclick="switchTab('roster')">Dashboard &amp; Roster</button>
+    <button type="button" class="nav-item" data-tab="checkin" onclick="switchTab('checkin')">Manual Check-In</button>
+    <button type="button" class="nav-item" data-tab="register" onclick="switchTab('register')">Register Staff</button>
+    <button type="button" class="nav-item" data-tab="actions" onclick="switchTab('actions')">Absence Check &amp; Tools</button>
+    <div class="drawer-spacer"></div>
+    <button type="button" class="nav-item" onclick="lockAdmin()">Lock Console</button>
+  </aside>
+
+  <main class="container">
+    <section id="pinGate" class="login-wrap">
+      <div class="login-card">
+        <h1>Admin PIN Unlock</h1>
+        <p>Enter your <span class="mono">ADMIN_API_PIN</span> to load live staff attendance and controls.</p>
+        <form onsubmit="handleUnlock(event)" style="display:grid;gap:12px;">
+          <input id="pinInput" type="password" class="input mono" placeholder="Enter Admin PIN" required autocomplete="current-password" />
+          <button type="submit" class="btn btn-gold">Unlock Admin Console</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="alertBox" class="alert-box hidden"></div>
+
+    <section id="adminApp" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Active Staff</div><div id="kpiTotal" class="kpi-val mono">0</div></div>
+        <div class="kpi"><div class="kpi-label">Present Today</div><div id="kpiPresent" class="kpi-val mono">0</div></div>
+        <div class="kpi"><div class="kpi-label">Late Today</div><div id="kpiLate" class="kpi-val mono">0</div></div>
+        <div class="kpi"><div class="kpi-label">Absent Today</div><div id="kpiAbsent" class="kpi-val mono">0</div></div>
+      </div>
+
+      <div id="tab-roster" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:18px;">Today's Roster</h2>
+          <button type="button" class="btn btn-outline" onclick="loadDashboard()">Refresh</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Staff ID</th><th>Name</th><th>Status</th><th>Time</th><th>Quick Action</th></tr></thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-checkin" class="card hidden">
+        <h2 style="margin:0 0 14px;font-size:18px;">Manual Check-In</h2>
+        <form onsubmit="handleManualCheckIn(event)" class="form-grid">
+          <input id="mcStaffId" type="text" class="input mono" placeholder="Staff ID (e.g., JD-001)" required />
+          <select id="mcStatus">
+            <option value="On Time">On Time</option>
+            <option value="Late">Late</option>
+          </select>
+          <button type="submit" class="btn btn-primary" style="grid-column:1/-1;">Record Check-In</button>
+        </form>
+      </div>
+
+      <div id="tab-register" class="card hidden">
+        <h2 style="margin:0 0 14px;font-size:18px;">Register New Staff</h2>
+        <form onsubmit="handleRegisterStaff(event)" class="form-grid">
+          <input id="regName" type="text" class="input" placeholder="Full Name" required />
+          <input id="regEmail" type="email" class="input" placeholder="Email Address" required />
+          <input id="regRole" type="text" class="input" placeholder="Role / Department" />
+          <input id="regPhone" type="text" class="input" placeholder="Phone (optional)" />
+          <button type="submit" class="btn btn-gold" style="grid-column:1/-1;">Create Staff Record</button>
+        </form>
+      </div>
+
+      <div id="tab-actions" class="card hidden">
+        <h2 style="margin:0 0 10px;font-size:18px;">Absence Check &amp; Sync</h2>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 16px;">Run the end-of-window absence check in Google Sheets or resend a staff welcome pass.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="runAbsenceCheck()">Run Absence Check</button>
+          <button type="button" class="btn btn-outline" onclick="loadDashboard()">Sync Dashboard</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbx3CSJJP0FbxF4yBlKD54iYw3bfkaFECVSqyfSOAj43oR7GsBc-mEoTkccUJHFe8VcyYw/exec";
+    const THEME_KEY = "royal_admin_theme";
+    let sessionPin = "";
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    function applyTheme(theme) {
+      const mode = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", mode);
+      localStorage.setItem(THEME_KEY, mode);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", mode === "light" ? "#ffffff" : "#180b29");
+    }
+    function toggleTheme() {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast"; el.textContent = msg;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
+    }
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("closed", !open);
+      document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
+    }
+    function switchTab(tab) {
+      ["roster", "checkin", "register", "actions"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      toggleDrawer(false);
+    }
+    function showAlert(msg) {
+      const box = document.getElementById("alertBox");
+      box.textContent = msg; box.classList.remove("hidden");
+    }
+    function clearAlert() { document.getElementById("alertBox").classList.add("hidden"); }
+
+    async function callAdminApi(action, extra = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, pin: sessionPin, ...extra })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    async function handleUnlock(e) {
+      e.preventDefault();
+      sessionPin = document.getElementById("pinInput").value.trim();
+      clearAlert();
+      await loadDashboard(true);
+    }
+
+    function lockAdmin() {
+      sessionPin = "";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("adminApp").classList.add("hidden");
+      document.getElementById("pinGate").classList.remove("hidden");
+      toggleDrawer(false);
+    }
+
+    async function loadDashboard(isUnlock = false) {
+      try {
+        const res = await callAdminApi("dashboard");
+        if (res.ok === false || res.error) {
+          if (isUnlock) lockAdmin();
+          showAlert(res.error || "Invalid Admin PIN.");
+          return;
+        }
+        document.getElementById("pinGate").classList.add("hidden");
+        document.getElementById("adminApp").classList.remove("hidden");
+        if (res.todayLabel) document.getElementById("adminDateLabel").textContent = "Roster • " + res.todayLabel;
+
+        const roster = res.roster || res.staff || [];
+        const present = roster.filter(r => r.status === "On Time").length;
+        const late = roster.filter(r => r.status === "Late").length;
+        const absent = Math.max(0, roster.length - present - late);
+
+        document.getElementById("kpiTotal").textContent = res.totalStaff ?? roster.length;
+        document.getElementById("kpiPresent").textContent = res.presentCount ?? present;
+        document.getElementById("kpiLate").textContent = res.lateCount ?? late;
+        document.getElementById("kpiAbsent").textContent = res.absentCount ?? absent;
+
+        const tbody = document.getElementById("rosterBody");
+        tbody.innerHTML = roster.length
+          ? roster.map(r => {
+              const st = r.status || "Absent";
+              const cls = st === "Late" ? "badge-late" : (st === "On Time" ? "badge-ok" : "badge-off");
+              return `<tr>
+                <td class="mono">${r.id || ""}</td>
+                <td>${r.fullName || r.name || ""}</td>
+                <td><span class="badge ${cls}">${st}</span></td>
+                <td class="mono">${r.time || "—"}</td>
+                <td><button type="button" class="btn btn-outline" style="min-height:36px;padding:6px 12px;" onclick="quickCheckIn('${r.id}')">Check In</button></td>
+              </tr>`;
+            }).join("")
+          : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No roster rows returned.</td></tr>`;
+      } catch (err) {
+        showAlert("Failed to load dashboard: " + err.message);
+      }
+    }
+
+    async function quickCheckIn(staffId) {
+      try {
+        const res = await callAdminApi("manualCheckIn", { staffId, status: "On Time" });
+        showToast(res.message || ("Checked in " + staffId));
+        await loadDashboard();
+      } catch (err) { showAlert(err.message); }
+    }
+
+    async function handleManualCheckIn(e) {
+      e.preventDefault();
+      const staffId = document.getElementById("mcStaffId").value.trim();
+      const status = document.getElementById("mcStatus").value;
+      try {
+        const res = await callAdminApi("manualCheckIn", { staffId, status });
+        showToast(res.message || "Check-in recorded");
+        e.target.reset();
+        switchTab("roster");
+        await loadDashboard();
+      } catch (err) { showAlert(err.message); }
+    }
+
+    async function handleRegisterStaff(e) {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById("regName").value.trim(),
+        email: document.getElementById("regEmail").value.trim(),
+        role: document.getElementById("regRole").value.trim(),
+        phone: document.getElementById("regPhone").value.trim()
+      };
+      try {
+        const res = await callAdminApi("registerStaff", payload);
+        showToast(res.message || "Staff registered");
+        e.target.reset();
+        switchTab("roster");
+        await loadDashboard();
+      } catch (err) { showAlert(err.message); }
+    }
+
+    async function runAbsenceCheck() {
+      try {
+        const res = await callAdminApi("runAbsenceCheck");
+        showToast(res.message || "Absence check complete");
+        await loadDashboard();
+      } catch (err) { showAlert(err.message); }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    });
+  </script>
+</body>
+</html>
